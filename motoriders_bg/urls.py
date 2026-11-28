@@ -33,6 +33,12 @@ urlpatterns = [
 
     path('services/', include('services.urls')),
 
+    path('api/', include('rides.urls_api')),
+
+    path('api/', include('services.urls_api')),
+
+
+
 ]
 
 

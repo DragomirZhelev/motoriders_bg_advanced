@@ -3,6 +3,7 @@ from django.urls import path
 from rides import views
 from rides.views import RideListView, RideDetailView, RideCreateView, RideEditView, RideDeleteView, \
     RideReviewCreateView, RideReviewListView, RideReviewEditView, RideReviewDeleteView, RideReviewDetailView
+# from rides.views_api import RideListAPIView
 
 app_name = 'rides'
 urlpatterns = [
@@ -30,6 +31,8 @@ urlpatterns = [
     path('join/<int:pk>/', views.join_ride, name='join-ride'),
 
     path('leave/<int:pk>', views.leave_ride, name='leave-ride'),
+
+    # path('api/rides/', RideListAPIView.as_view(), name='ride-list-api'),
 
 
 ]
