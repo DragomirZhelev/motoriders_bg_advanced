@@ -10,7 +10,7 @@ from common import validators
 class AppUser(AbstractUser):
     first_name = models.CharField(max_length=50, validators=[MinLengthValidator(2), validators.validate_names_only_letters],)
     last_name = models.CharField(max_length=50, validators=[MinLengthValidator(2), validators.validate_names_only_letters],)
-    email = models.EmailField(blank=True, null=True, unique=True)
+    email = models.EmailField(unique=True)
 
 
     def __str__(self):

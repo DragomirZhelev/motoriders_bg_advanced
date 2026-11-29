@@ -130,6 +130,11 @@ class RideEditView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
         return queryset
 
+    def form_valid(self, form):
+        if 'departure_date' in form.changed_data:
+            form.instance.reminder_sent = False
+        return super().form_valid(form)
+
     def get_success_url(self):
         return reverse_lazy('rides:ride-details', kwargs={'pk': self.object.pk})
 
