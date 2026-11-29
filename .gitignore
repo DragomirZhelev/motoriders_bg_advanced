@@ -18,3 +18,9 @@ media/
 
 # Environment variables
 .env
+
+# Celery Beat
+celerybeat-schedule
+
+# Project source export used for review
+motoriders_project_source.txt
