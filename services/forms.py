@@ -138,7 +138,9 @@ class GarageReviewCreateForm(GarageReviewBaseForm):
     pass
 
 class GarageReviewEditForm(GarageReviewBaseForm):
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['garage'].disabled = True
 
 class GarageReviewDeleteForm(GarageReviewBaseForm):
     def __init__(self, *args, **kwargs):

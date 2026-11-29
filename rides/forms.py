@@ -269,8 +269,9 @@ class RideReviewBaseForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        rides_objects = Ride.objects.filter(status=choices.TripStatusChoices.COMPLETED)
+        self.fields['ride'].queryset = rides_objects
 
-        self.fields['ride'].queryset = Ride.objects.filter(status=choices.TripStatusChoices.COMPLETED)
 
 
     def clean(self):
@@ -297,7 +298,9 @@ class RideReviewCreateForm(RideReviewBaseForm):
     pass
 
 class RideReviewEditForm(RideReviewBaseForm):
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['ride'].disabled = True
 
 
 class RideReviewDeleteForm(RideReviewBaseForm):
