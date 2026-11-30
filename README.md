@@ -468,7 +468,7 @@ The application contains a Celery task that checks for Rides that:
 
 When a matching Ride is found:
 
-1. The authenticated Ride organizer's user account is identified.
+1. The Ride organizer's authenticated user account is identified.
 2. The organizer's email address is retrieved.
 3. An email reminder is sent using Django's email functionality.
 4. The Ride's `reminder_sent` flag is set to `True` to prevent duplicate reminders.
@@ -544,6 +544,7 @@ Exact dependency versions are available in `requirements.txt`.
 - `services/` - Service catalogue, Garages, Garage Reviews, and Garage API
 - `templates/` - Application templates and reusable partials
 - `media/` - Uploaded files during local development
+- `staticfiles/` - Generated collected static files for deployment; excluded from version control
 - `manage.py`
 - `requirements.txt`
 - `.env.example`
@@ -603,10 +604,20 @@ Required local configuration includes:
 - `DB_PASSWORD`
 - `DB_HOST`
 - `DB_PORT`
+- `DEBUG`
+- `ALLOWED_HOSTS`
 
 Celery/Redis configuration can additionally use:
 
 - `CELERY_BROKER_URL`
+
+A typical local `.env` configuration uses:
+
+- `DEBUG=True`
+- `ALLOWED_HOSTS=127.0.0.1,localhost`
+- `CELERY_BROKER_URL=redis://localhost:6379/0`
+
+Production should use its own secure environment-specific values, including `DEBUG=False` and the deployed application's actual host name in `ALLOWED_HOSTS`.
 
 The real `.env` file is excluded from version control and must not be committed.
 
@@ -663,25 +674,65 @@ Celery Beat schedules the Planned-Ride reminder task every hour.
 
 ---
 
+# Static and Media Files
+
+## Static Files
+
+Django uses:
+
+`STATIC_URL = 'static/'`
+
+and:
+
+`STATIC_ROOT = BASE_DIR / 'staticfiles'`
+
+`staticfiles/` is generated deployment output and is excluded from version control.
+
+For production deployment, static files are collected with Django's `collectstatic` command and served using the production deployment configuration.
+
+## Media Files
+
+Locally uploaded Rider profile images are stored under the configured `MEDIA_ROOT`.
+
+During local development Django serves media files while `DEBUG=True`.
+
+Persistent production media storage will be configured as part of the cloud deployment.
+
+---
+
 # Environment Variables and Credentials
 
-Sensitive values are loaded from environment variables using `python-dotenv`.
+Sensitive and environment-specific values are loaded from environment variables using `python-dotenv`.
 
 The `.env` file is excluded through `.gitignore` and must not be committed.
 
-Local and production environments can therefore use different:
+The project supports environment-specific values for:
 
-- Secret keys
-- Database names
-- Database users
-- Database passwords
-- Database hosts
-- Database ports
-- Redis broker URLs
+- `SECRET_KEY`
+- `DB_NAME`
+- `DB_USER`
+- `DB_PASSWORD`
+- `DB_HOST`
+- `DB_PORT`
+- `CELERY_BROKER_URL`
+- `DEBUG`
+- `ALLOWED_HOSTS`
 
-without modifying application source code.
+This allows local and production environments to use different credentials, hosts, debug settings, and service locations without modifying application source code.
 
-See `.env.example` for the expected variable names.
+See `.env.example` for the expected variable names and safe example values.
+
+---
+
+# Runtime Files
+
+Celery Beat may generate a local runtime schedule file named:
+
+`celerybeat-schedule`
+
+This file is excluded from version control through `.gitignore`.
+
+The generated `staticfiles/` directory and local `media/` uploads are also excluded from version control.
 
 ---
 
@@ -715,6 +766,7 @@ The application uses several authorization and data-protection layers:
 9. Django template auto-escaping provides default protection when rendering template values.
 10. Database constraints enforce uniqueness rules such as one Ride Review per Rider/Ride and one Garage Review per user/Garage.
 11. Sensitive database credentials and the Django secret key are read from environment variables.
+12. `DEBUG` and `ALLOWED_HOSTS` are environment-configurable so production settings do not require source-code modification.
 
 ---
 
@@ -736,6 +788,10 @@ The application uses several authorization and data-protection layers:
 - Custom star-rating filter
 - PostgreSQL configuration
 - Environment-variable configuration
+- Environment-configurable `DEBUG`
+- Environment-configurable `ALLOWED_HOSTS`
+- `.env.example`
+- `STATIC_ROOT` configuration
 - My Profile account dashboard
 - Django REST Framework integration
 - Public read-only Ride API
@@ -752,8 +808,13 @@ The application uses several authorization and data-protection layers:
 
 - Automated test suite with the required minimum of 20 tests
 - Production/cloud deployment
-- Production static and media file configuration
+- Production static serving
+- Persistent production media storage
+- Production email configuration
+- Final production security configuration
 - Final deployment documentation
+- Final clean-install verification
+- Verification of the required Git commit history across at least nine separate days
 
 ---
 

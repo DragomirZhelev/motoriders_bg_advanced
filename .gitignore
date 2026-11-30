@@ -24,3 +24,6 @@ celerybeat-schedule
 
 # Project source export used for review
 motoriders_project_source.txt
+
+# Collected static files
+staticfiles/
