@@ -1,39 +1,31 @@
-# MotoRiders BG
 
+MotoRiders BG
 MotoRiders BG is an advanced Django web application for motorcycle riders and motorcycle enthusiasts in Bulgaria.
-
 The platform allows users to register accounts, create Rider profiles, organize and join motorcycle rides, publish Ride Reviews, request roadside assistance, discover motorcycle garages and services, submit Garage Reviews and ratings, and access RESTful API services.
-
 The application uses PostgreSQL for relational data storage and Celery with Redis for asynchronous background processing.
+The production application is deployed on Amazon Web Services using Amazon Lightsail.
 
----
 
-# Features
+Features
+Authentication and User Accounts
 
-## Authentication and User Accounts
-
-- Custom Django user model based on `AbstractUser`
+- Custom Django user model based on AbstractUser
 - User registration
 - Mandatory and unique user email
 - User login and logout
 - Authentication-aware navigation
-- Private **My Profile** page for authenticated users
-- Automatic assignment of newly registered users to the **Registered Users** group
-- Automatic assignment to the **Riders** group after successful Rider profile creation
+- Private My Profile page for authenticated users
+- Automatic assignment of newly registered users to the Registered Users group
+- Automatic assignment to the Riders group after successful Rider profile creation
 - Group-based permissions
-- Permission checks using `PermissionRequiredMixin`
-- Permission checks for function-based views using `permission_required`
+- Permission checks using PermissionRequiredMixin
+- Permission checks for function-based views using permission_required
 - Owner-restricted editing and deletion
 - Server-side ownership assignment
-
-## User Groups
-
+User Groups
 The application uses two Django Groups with distinct permissions.
-
-### Registered Users
-
+Registered Users
 Newly registered accounts are automatically assigned to this group.
-
 Registered users can:
 
 - Browse Riders
@@ -44,11 +36,8 @@ Registered users can:
 - Create a Rider profile
 - Create and manage their own Garages
 - Create and manage their own Garage Reviews
-
-### Riders
-
-When a registered user creates a Rider profile, the account is additionally assigned to the **Riders** group.
-
+Riders
+When a registered user creates a Rider profile, the account is additionally assigned to the Riders group.
 Riders receive additional permissions to:
 
 - Manage their Rider profile
@@ -56,79 +45,75 @@ Riders receive additional permissions to:
 - Join and leave planned Rides
 - Create and manage Ride Reviews
 - Create and manage Road Assistance requests
-
 Group permissions determine whether a user may perform a category of operation, while view querysets additionally enforce ownership of individual objects.
 
----
 
-# Rider Profiles
+Rider Profiles
 
 - Create, view, edit, and delete Rider profiles
 - One Rider profile per registered account
-- Rider ownership is assigned automatically to the authenticated `AppUser`
-- Search Riders by:
-  - First name
-  - Last name
-  - Nickname
-- Store:
-  - Nickname
-  - City
-  - Custom city or village
-  - Motorcycle brand
-  - Motorcycle model
-  - Motorcycle type
-  - Riding experience
-  - Phone number
-  - Optional profile photo
-  - Optional biography
+- Rider ownership is assigned automatically to the authenticated AppUser
+- Search Riders by: 
+- First name
+- Last name
+- Nickname
+- Store: 
+- Nickname
+- City
+- Custom city or village
+- Motorcycle brand
+- Motorcycle model
+- Motorcycle type
+- Riding experience
+- Phone number
+- Optional profile photo
+- Optional biography
 - Select Bulgarian cities from predefined choices
-- Support a custom city or village when **Other** is selected
+- Support a custom city or village when Other is selected
 - Display Rider activity information
 - Owner-only Rider editing and deletion
 
----
 
-# Rides
+Rides
 
 - Create, view, edit, and delete motorcycle Rides
 - Only users with Rider permissions can create Rides
 - Ride organizer is assigned automatically from the authenticated Rider
 - Organizer cannot be selected manually from the form
-- Rides can be edited only while their status is **Planned**
+- Rides can be edited only while their status is Planned
 - Owner-only Ride editing and deletion
-- Search Rides by:
-  - Title
-  - Organizer first name
-  - Organizer last name
-  - Organizer nickname
-  - Participant first name
-  - Participant last name
-  - Participant nickname
-  - Meeting point
-  - Destination
-  - Road type
-  - Road difficulty
-  - Description
+- Search Rides by: 
+- Title
+- Organizer first name
+- Organizer last name
+- Organizer nickname
+- Participant first name
+- Participant last name
+- Participant nickname
+- Meeting point
+- Destination
+- Road type
+- Road difficulty
+- Description
 - Filter Rides by status
 - Sort Rides by creation date
-- Store:
-  - Organizer
-  - Meeting point
-  - Starting city
-  - Destination
-  - Departure date and time
-  - Estimated duration
-  - Distance
-  - Multiple road types
-  - Road difficulty
-  - Status
-  - Maximum participant capacity
-  - Description
+- Store: 
+- Organizer
+- Meeting point
+- Starting city
+- Destination
+- Departure date and time
+- Estimated duration
+- Distance
+- Multiple road types
+- Road difficulty
+- Status
+- Maximum participant capacity
+- Description
 - Display current participant count
 - Display remaining participant capacity
 - Custom template filters for Ride status presentation
-
-## Ride Participation
+Ride Participation
 
 - Riders can join planned Rides
 - Riders can leave planned Rides
@@ -139,61 +124,53 @@ Group permissions determine whether a user may perform a category of operation, 
 - Completed or cancelled Rides cannot be joined
 - Capacity limits are enforced
 - Join and Leave operations are permission-protected
+The Ride-participant relationship is implemented as a Many-to-Many relationship between Ride and Rider.
 
-The Ride-participant relationship is implemented as a Many-to-Many relationship between `Ride` and `Rider`.
 
----
-
-# Ride Reviews
+Ride Reviews
 
 - Create, view, edit, and delete Ride Reviews
 - Reviewer is assigned automatically from the authenticated Rider
 - Reviewer cannot be selected manually
 - Search by Ride title or reviewer information
-- Reviews are restricted to:
-  - the Ride organizer
-  - Riders who participated in the Ride
-- Reviews are allowed only for Rides with **Completed** status
+- Reviews are restricted to: 
+- the Ride organizer
+- Riders who participated in the Ride
+- Reviews are allowed only for Rides with Completed status
 - One Rider can review a particular Ride only once
-- Duplicate Reviews are prevented using a database `UniqueConstraint`
+- Duplicate Reviews are prevented using a database UniqueConstraint
 - Review authors can edit and delete only their own Reviews
 - Once a Ride Review is created, the associated Ride cannot be changed during editing
-- Rating fields include:
-  - Overall Ride experience
-  - Road conditions
-  - Scenery
-  - Riding difficulty
+- Rating fields include: 
+- Overall Ride experience
+- Road conditions
+- Scenery
+- Riding difficulty
 - Custom template filters provide rating descriptions
 
----
 
-# Road Assistance
+Road Assistance
 
 - Create, view, edit, and delete Road Assistance requests
 - Only Riders can create Help Requests
 - Rider is assigned automatically from the authenticated account
 - Rider cannot be selected manually from the form
-- Requests can be edited only while their status is **Open**
+- Requests can be edited only while their status is Open
 - Owner-only editing and deletion
-- Store:
-  - Rider
-  - Request title
-  - Issue description
-  - Urgency
-  - Location
-  - Status
+- Store: 
+- Rider
+- Request title
+- Issue description
+- Urgency
+- Location
+- Status
 - Filter Help Requests by Open or Closed status
 
----
 
-# Motorcycle Garages and Services
-
-The `services` application provides a directory of motorcycle garages and the Services they offer.
-
-## Service Catalogue
-
-`Service` is a database model containing a controlled catalogue of motorcycle workshop Services.
-
+Motorcycle Garages and Services
+The services application provides a directory of motorcycle garages and the Services they offer.
+Service Catalogue
+Service is a database model containing a controlled catalogue of motorcycle workshop Services.
 The initial catalogue is populated automatically using a Django data migration and includes Services such as:
 
 - Brake Service
@@ -211,69 +188,60 @@ The initial catalogue is populated automatically using a Django data migration a
 - Suspension Service
 - Transmission and Gearbox Repair
 - Tyre Service
-
 Garage owners select existing Services instead of entering arbitrary Service names.
-
-## Garages
+Garages
 
 - Create, view, edit, and delete Garages
-- Garage owner is automatically assigned from the authenticated `AppUser`
+- Garage owner is automatically assigned from the authenticated AppUser
 - Owner cannot be selected manually
 - Registered users can create Garages
 - Only the Garage owner can edit or delete a Garage
-- Store:
-  - Garage name
-  - Owner
-  - Description
-  - Bulgarian city
-  - Address
-  - Phone number
-  - Email
-  - Services offered
+- Store: 
+- Garage name
+- Owner
+- Description
+- Bulgarian city
+- Address
+- Phone number
+- Email
+- Services offered
 - Garage city uses predefined Bulgarian city choices
-- Search Garages by:
-  - Garage name
-  - City
-  - Service name
+- Search Garages by: 
+- Garage name
+- City
+- Service name
 - A Garage can offer multiple Services
 - The same Service can be offered by multiple Garages
-
 Garage and Service form the application's second major Many-to-Many relationship.
 
----
 
-# Garage Reviews and Ratings
+Garage Reviews and Ratings
 
 - Any registered user can submit a Garage Review
-- Reviewer is assigned automatically from the authenticated `AppUser`
+- Reviewer is assigned automatically from the authenticated AppUser
 - Reviewer cannot be selected manually
 - A Garage owner cannot review their own Garage
 - One user can submit only one Review for a particular Garage
-- Duplicate Reviews are prevented using a database `UniqueConstraint`
+- Duplicate Reviews are prevented using a database UniqueConstraint
 - Review authors can edit and delete only their own Reviews
 - Once a Garage Review is created, the associated Garage cannot be changed during editing
 - Other users can view Reviews but cannot modify them
 - Ratings use a 1-to-5 scale
-- Garage average rating is calculated dynamically using Django ORM `Avg()`
+- Garage average rating is calculated dynamically using Django ORM Avg()
 - Average rating is not stored redundantly in the database
 - Average rating is displayed numerically
 - A custom template filter renders visual star ratings
 - Bootstrap styling displays the stars in a highlighted color
 
----
 
-# My Profile
-
-Authenticated users have access to a private **My Profile** page.
-
-The page uses the currently authenticated `AppUser` and existing reverse model relationships.
-
+My Profile
+Authenticated users have access to a private My Profile page.
+The page uses the currently authenticated AppUser and existing reverse model relationships.
 For all registered users it can display:
 
 - Account information
 - Garages owned by the account
 - Garage Reviews submitted by the account
-
 For accounts with a Rider profile it additionally displays:
 
 - Rider profile information
@@ -281,13 +249,10 @@ For accounts with a Rider profile it additionally displays:
 - Joined Rides
 - Ride Reviews
 - Road Assistance requests
-
 No additional database model is required for My Profile.
 
----
 
-# Public and Private Sections
-
+Public and Private Sections
 Anonymous visitors can browse public application content, including:
 
 - Rider profiles
@@ -296,15 +261,11 @@ Anonymous visitors can browse public application content, including:
 - Road Assistance requests
 - Garages
 - Garage Reviews
-
 Authentication and permissions are required for actions that modify application data.
-
 User-interface controls are displayed according to the current user's permissions. Backend permission checks and owner-restricted querysets remain in place even when action buttons are hidden.
 
----
 
-# Forms and Validation
-
+Forms and Validation
 The project includes extensive Django form customization:
 
 - ModelForms
@@ -314,7 +275,7 @@ The project includes extensive Django form customization:
 - Widgets
 - Custom validation messages
 - Field-specific cleaning
-- Cross-field validation with `clean()`
+- Cross-field validation with clean()
 - Model-level validators
 - CSRF protection for POST forms
 - Disabled fields on deletion confirmation forms
@@ -322,30 +283,23 @@ The project includes extensive Django form customization:
 - Dedicated delete confirmation pages
 - Multiple-selection widgets for Many-to-Many relationships
 - Server-controlled ownership fields
-
 Sensitive ownership fields such as Rider owner, Ride organizer, Help Request Rider, Garage owner, and Review author are not exposed as user-selectable form fields.
 
----
 
-# Database Architecture
+Database Architecture
+The project uses PostgreSQL.
+Main Models
 
-The project uses **PostgreSQL**.
-
-## Main Models
-
-- `AppUser`
-- `Rider`
-- `Ride`
-- `RideReview`
-- `HelpRequest`
-- `Service`
-- `Garage`
-- `GarageReview`
-
-`AppUser` and `Rider` form the custom user/profile architecture through a One-to-One relationship.
-
-## Many-to-One Relationships
-
+- AppUser
+- Rider
+- Ride
+- RideReview
+- HelpRequest
+- Service
+- Garage
+- GarageReview
+AppUser and Rider form the custom user/profile architecture through a One-to-One relationship.
+Many-to-One Relationships
 Examples include:
 
 - One Rider can organize many Rides
@@ -355,46 +309,35 @@ Examples include:
 - One AppUser can own many Garages
 - One Garage can receive many Garage Reviews
 - One AppUser can write many Garage Reviews
-
-## Many-to-Many Relationships
-
-### Ride Participants
+Many-to-Many Relationships
+Ride Participants
 
 - One Ride can contain multiple Riders
 - One Rider can participate in multiple Rides
-
-### Garage Services
+Garage Services
 
 - One Garage can offer multiple Services
 - One Service can be offered by multiple Garages
 
----
 
-# Groups and Permissions
-
+Groups and Permissions
 Required application Groups and permissions are created through Django data migrations.
-
 Current Groups:
 
-- **Registered Users**
-- **Riders**
-
+- Registered Users
+- Riders
 The application uses:
 
-- `LoginRequiredMixin`
-- `PermissionRequiredMixin`
-- `permission_required`
+- LoginRequiredMixin
+- PermissionRequiredMixin
+- permission_required
 - Group permissions
 - Owner-restricted QuerySets
-
 Permissions determine whether an account may perform an operation, while ownership filtering determines which specific objects the account may modify.
 
----
 
-# Data Migrations
-
+Data Migrations
 The project uses custom Django data migrations for required initial application data.
-
 These migrations create:
 
 - Initial motorcycle Service catalogue
@@ -402,93 +345,81 @@ These migrations create:
 - Riders Group
 - Group permissions
 - Updated Garage Review permissions
-
 This makes required initial application configuration reproducible across local, evaluator, and production databases.
 
----
 
-# RESTful API
-
-The project uses **Django REST Framework** to provide RESTful API functionality.
-
-## Ride API
-
+RESTful API
+The project uses Django REST Framework to provide RESTful API functionality.
+Ride API
 Public read-only Ride API endpoints provide serialized Ride information.
-
 Endpoints:
 
-- `GET /api/rides/`
-- `GET /api/rides/<pk>/`
-
+- GET /api/rides/
+- GET /api/rides/<pk>/
 The Ride API uses:
 
-- `RideSerializer`
+- RideSerializer
 - DRF generic API views
-- `AllowAny`
+- AllowAny
 - Read-only access
-
-## Garage API
-
+Garage API
 The Garage API provides list, create, retrieve, update, and delete operations.
-
 Endpoints:
 
-- `GET /api/garages/`
-- `POST /api/garages/`
-- `GET /api/garages/<pk>/`
-- `PUT /api/garages/<pk>/`
-- `PATCH /api/garages/<pk>/`
-- `DELETE /api/garages/<pk>/`
-
+- GET /api/garages/
+- POST /api/garages/
+- GET /api/garages/<pk>/
+- PUT /api/garages/<pk>/
+- PATCH /api/garages/<pk>/
+- DELETE /api/garages/<pk>/
 The Garage API uses:
 
-- `GarageSerializer`
+- GarageSerializer
 - Nested Service serialization
 - Service selection for write operations
 - Dynamically calculated average Garage rating
-- `IsAuthenticatedOrReadOnly`
+- IsAuthenticatedOrReadOnly
 - Server-side owner assignment
 - Owner-only update and deletion
-
 Anonymous users can read Garage API data. Authentication is required for write operations.
+Both Ride and Garage list API endpoints have been verified on the deployed AWS version.
 
----
 
-# Asynchronous Processing
-
-MotoRiders BG uses **Celery** with **Redis** for asynchronous background processing.
-
-## Planned Ride Reminder Task
-
+Asynchronous Processing
+MotoRiders BG uses Celery with Redis for asynchronous background processing.
+Planned Ride Reminder Task
 The application contains a Celery task that checks for Rides that:
 
-- still have status **Planned**
+- still have status Planned
 - have a departure date and time in the past
 - have not already triggered a reminder
-
 When a matching Ride is found:
 
 1. The Ride organizer's authenticated user account is identified.
 2. The organizer's email address is retrieved.
-3. An email reminder is sent using Django's email functionality.
-4. The Ride's `reminder_sent` flag is set to `True` to prevent duplicate reminders.
-
-If the Ride organizer later changes the Ride's departure date, `RideEditView` resets `reminder_sent` to `False`, allowing the Ride to become eligible for a future reminder when appropriate.
-
-## Celery Beat
-
+3. An email reminder is generated using Django's email functionality.
+4. The Ride's reminder_sent flag is set to True to prevent duplicate reminders.
+If the Ride organizer later changes the Ride's departure date, RideEditView resets reminder_sent to False, allowing the Ride to become eligible for a future reminder when appropriate.
+Celery Beat
 Celery Beat schedules the stale Planned-Ride check automatically every hour:
 
-- `3600` seconds
+- 3600 seconds
 - 60 minutes
 - 1 hour
-
 This allows the application to perform the check without requiring a web request.
+Production Asynchronous Services
+In production:
 
----
+- Redis runs as a local Linux service.
+- Celery Worker runs as a systemd service.
+- Celery Beat runs as a separate systemd service.
+- Celery Worker and Beat are enabled to start automatically after an instance reboot.
+- Redis listens locally rather than being publicly exposed.
+The worker successfully connects to Redis and registers the Planned-Ride background task.
+Production external email delivery remains to be configured and verified.
 
-# Templates
 
+Templates
 The project uses:
 
 - Shared base template
@@ -500,17 +431,16 @@ The project uses:
 - Custom template tags
 - Custom template filters
 - Custom Garage star-rating filter
-- Custom error pages:
-  - 400 Bad Request
-  - 403 Permission Denied
-  - 404 Page Not Found
-  - 500 Internal Server Error
+- Custom error pages: 
+- 400 Bad Request
+- 403 Permission Denied
+- 404 Page Not Found
+- 500 Internal Server Error
 - Bootstrap 5 styling
 - Dark motorcycle-themed interface
 
----
 
-# Technologies
+Technologies
 
 - Python
 - Django
@@ -518,6 +448,10 @@ The project uses:
 - PostgreSQL
 - Celery
 - Redis
+- Gunicorn
+- Nginx
+- Amazon Lightsail
+- Ubuntu 24.04 LTS
 - HTML
 - CSS
 - Bootstrap 5
@@ -526,233 +460,271 @@ The project uses:
 - Pillow
 - python-dotenv
 - psycopg
+Exact Python dependency versions are available in requirements.txt.
 
-Exact dependency versions are available in `requirements.txt`.
 
----
+Project Structure
+motoriders_bg_advanced/
 
-# Project Structure
+- motoriders_bg/ - Project settings, Celery configuration, and root URLs
+- accounts/ - Custom AppUser, authentication, Groups, and My Profile
+- common/ - Shared choices, validators, mixins, and home page
+- riders/ - Rider profiles
+- rides/ - Rides, Ride Reviews, Ride participation, Ride API, and Celery tasks
+- assistance/ - Road Assistance requests
+- services/ - Service catalogue, Garages, Garage Reviews, and Garage API
+- templates/ - Application templates and reusable partials
+- media/ - Uploaded files during local development
+- staticfiles/ - Generated collected static files; excluded from version control
+- manage.py
+- requirements.txt
+- .env.example
+- README.md
 
-`motoriders_bg_advanced/`
 
-- `motoriders_bg/` - Project settings, Celery configuration, and root URLs
-- `accounts/` - Custom AppUser, authentication, Groups, and My Profile
-- `common/` - Shared choices, validators, mixins, and home page
-- `riders/` - Rider profiles
-- `rides/` - Rides, Ride Reviews, Ride participation, Ride API, and Celery tasks
-- `assistance/` - Road Assistance requests
-- `services/` - Service catalogue, Garages, Garage Reviews, and Garage API
-- `templates/` - Application templates and reusable partials
-- `media/` - Uploaded files during local development
-- `staticfiles/` - Generated collected static files for deployment; excluded from version control
-- `manage.py`
-- `requirements.txt`
-- `.env.example`
-- `README.md`
-
----
-
-# Installation
-
-## 1. Clone the repository
-
-`git clone https://github.com/DragomirZhelev/motoriders_bg_advanced`
-
-`cd motoriders_bg_advanced`
-
-## 2. Create a virtual environment
-
+Installation
+1. Clone the repository
+git clone https://github.com/DragomirZhelev/motoriders_bg_advanced
+cd motoriders_bg_advanced
+2. Create a virtual environment
 Windows:
-
-`py -m venv .venv`
-
-On systems where `python` is available globally:
-
-`python -m venv .venv`
-
-## 3. Activate the virtual environment
-
+py -m venv .venv
+On systems where python is available globally:
+python -m venv .venv
+3. Activate the virtual environment
 Windows PowerShell:
-
-`.\.venv\Scripts\Activate.ps1`
-
+.\.venv\Scripts\Activate.ps1
 Windows Command Prompt:
-
-`.venv\Scripts\activate`
-
+.venv\Scripts\activate
 macOS/Linux:
-
-`source .venv/bin/activate`
-
-## 4. Install dependencies
-
-`python -m pip install -r requirements.txt`
-
-## 5. Configure environment variables
-
-Create a `.env` file in the project root.
-
+source .venv/bin/activate
+4. Install dependencies
+python -m pip install -r requirements.txt
+5. Configure environment variables
+Create a .env file in the project root.
 A safe example configuration is provided in:
+.env.example
+Required configuration includes:
 
-`.env.example`
-
-Required local configuration includes:
-
-- `SECRET_KEY`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASSWORD`
-- `DB_HOST`
-- `DB_PORT`
-- `DEBUG`
-- `ALLOWED_HOSTS`
-
+- SECRET_KEY
+- DB_NAME
+- DB_USER
+- DB_PASSWORD
+- DB_HOST
+- DB_PORT
+- DEBUG
+- ALLOWED_HOSTS
 Celery/Redis configuration can additionally use:
 
-- `CELERY_BROKER_URL`
+- CELERY_BROKER_URL
+A typical local .env configuration uses:
 
-A typical local `.env` configuration uses:
+- DEBUG=True
+- ALLOWED_HOSTS=127.0.0.1,localhost
+- CELERY_BROKER_URL=redis://localhost:6379/0
+Production uses:
 
-- `DEBUG=True`
-- `ALLOWED_HOSTS=127.0.0.1,localhost`
-- `CELERY_BROKER_URL=redis://localhost:6379/0`
-
-Production should use its own secure environment-specific values, including `DEBUG=False` and the deployed application's actual host name in `ALLOWED_HOSTS`.
-
-The real `.env` file is excluded from version control and must not be committed.
-
-## 6. Configure PostgreSQL
-
-Create a PostgreSQL database and provide its connection information through `.env`.
-
+- DEBUG=False
+- the deployed application's host in ALLOWED_HOSTS
+- production PostgreSQL credentials
+- the production Django secret key
+The real .env file is excluded from version control and must not be committed.
+6. Configure PostgreSQL
+Create a PostgreSQL database and provide its connection information through .env.
 The application is configured to use:
-
-`django.db.backends.postgresql`
-
-## 7. Apply migrations
-
-`python manage.py migrate`
-
+django.db.backends.postgresql
+7. Apply migrations
+python manage.py migrate
 Migrations create the database structure and required initial application data, including:
 
 - Service catalogue
 - Registered Users Group
 - Riders Group
 - Group permissions
-
-## 8. Optional: create a superuser
-
-`python manage.py createsuperuser`
-
-## 9. Start Redis
-
-For local asynchronous task processing, Redis must be running and accessible through the configured `CELERY_BROKER_URL`.
-
+8. Optional: create a superuser
+python manage.py createsuperuser
+9. Start Redis
+For local asynchronous task processing, Redis must be running and accessible through the configured CELERY_BROKER_URL.
 The default local broker configuration is:
-
-`redis://localhost:6379/0`
-
-## 10. Start the Celery Worker
-
-From the project root and with the virtual environment activated, start the Celery worker using the command appropriate for the development environment.
-
+redis://localhost:6379/0
+10. Start the Celery Worker
+From the project root and with the virtual environment activated, start the Celery Worker.
 The worker executes queued asynchronous tasks.
-
-## 11. Start Celery Beat
-
+11. Start Celery Beat
 Start Celery Beat as a separate process.
-
 Celery Beat schedules the Planned-Ride reminder task every hour.
+12. Start the Django development server
+python manage.py runserver
+13. Open the local application
+http://127.0.0.1:8000/
 
-## 12. Start the Django development server
 
-`python manage.py runserver`
-
-## 13. Open the application
-
-`http://127.0.0.1:8000/`
-
----
-
-# Static and Media Files
-
-## Static Files
-
+Static and Media Files
+Static Files
 Django uses:
-
-`STATIC_URL = 'static/'`
-
+STATIC_URL = 'static/'
 and:
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+staticfiles/ is generated deployment output and is excluded from version control.
+In production, static files are collected using:
+python manage.py collectstatic --noinput
+Nginx serves the collected static files directly.
+The production application's Bootstrap/dark MotoRiders styling has been verified after deployment.
+Media Files
+Uploaded Rider profile images are stored under the configured MEDIA_ROOT.
+During local development Django can serve media files while DEBUG=True.
+In the current production deployment, uploaded media files are stored on the Lightsail instance under the application's media/ directory and served by Nginx.
+Production media upload and display have been verified using an uploaded Rider profile photo.
 
-`STATIC_ROOT = BASE_DIR / 'staticfiles'`
 
-`staticfiles/` is generated deployment output and is excluded from version control.
-
-For production deployment, static files are collected with Django's `collectstatic` command and served using the production deployment configuration.
-
-## Media Files
-
-Locally uploaded Rider profile images are stored under the configured `MEDIA_ROOT`.
-
-During local development Django serves media files while `DEBUG=True`.
-
-Persistent production media storage will be configured as part of the cloud deployment.
-
----
-
-# Environment Variables and Credentials
-
-Sensitive and environment-specific values are loaded from environment variables using `python-dotenv`.
-
-The `.env` file is excluded through `.gitignore` and must not be committed.
-
+Environment Variables and Credentials
+Sensitive and environment-specific values are loaded from environment variables using python-dotenv.
+The .env file is excluded through .gitignore and must not be committed.
 The project supports environment-specific values for:
 
-- `SECRET_KEY`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASSWORD`
-- `DB_HOST`
-- `DB_PORT`
-- `CELERY_BROKER_URL`
-- `DEBUG`
-- `ALLOWED_HOSTS`
-
+- SECRET_KEY
+- DB_NAME
+- DB_USER
+- DB_PASSWORD
+- DB_HOST
+- DB_PORT
+- CELERY_BROKER_URL
+- DEBUG
+- ALLOWED_HOSTS
 This allows local and production environments to use different credentials, hosts, debug settings, and service locations without modifying application source code.
+See .env.example for the expected variable names and safe example values.
 
-See `.env.example` for the expected variable names and safe example values.
 
----
+Runtime Files
+Celery Beat generates a runtime schedule file named:
+celerybeat-schedule
+This file is excluded from version control through .gitignore.
+The generated staticfiles/ directory and local media/ uploads are also excluded from version control.
 
-# Runtime Files
 
-Celery Beat may generate a local runtime schedule file named:
+Production Deployment
+MotoRiders BG is deployed on Amazon Web Services (AWS) using an Amazon Lightsail Ubuntu instance.
+Deployed Application
+Production URL:
+http://3.125.133.34
+A Lightsail static IPv4 address is attached to the instance so the production address remains stable if the server is stopped, started, or rebooted.
+Production Server
+Current Lightsail configuration:
 
-`celerybeat-schedule`
+- Ubuntu 24.04 LTS
+- General Purpose instance
+- 2 GB RAM
+- 2 vCPUs
+- 60 GB SSD
+- Frankfurt AWS Region
+- Dual-stack networking
+- Static public IPv4 address
+Production Architecture
+The main web request flow is:
+Browser → Nginx → Gunicorn → Django → PostgreSQL
+The asynchronous task flow is:
+Celery Beat → Redis → Celery Worker → Django/PostgreSQL
+The current deployment keeps Django, Gunicorn, Nginx, PostgreSQL, Redis, Celery Worker, and Celery Beat on the same Lightsail instance.
+This architecture keeps the deployment simple and appropriate for the current application workload.
+Production Services
+The following Linux services are configured and enabled:
 
-This file is excluded from version control through `.gitignore`.
+- nginx
+- gunicorn
+- postgresql
+- redis-server
+- celery
+- celerybeat
+Gunicorn runs Django using two worker processes and listens internally on 127.0.0.1:8000.
+Nginx receives public HTTP traffic on port 80 and forwards application requests to Gunicorn.
+Redis listens locally on 127.0.0.1:6379 and is not publicly exposed.
+Automatic Recovery
+All six production services have been verified after a full Lightsail instance reboot.
+After the reboot:
 
-The generated `staticfiles/` directory and local `media/` uploads are also excluded from version control.
+- Nginx returned to active
+- Gunicorn returned to active
+- PostgreSQL returned to active
+- Redis returned to active
+- Celery Worker returned to active
+- Celery Beat returned to active
+The public MotoRiders BG home page also became available again without manually restarting application services.
+Production Database
+Production uses PostgreSQL running on the Lightsail server.
+Database connection values are supplied through the production .env file rather than being hardcoded in the repository.
+All Django migrations and custom data migrations have been successfully applied to the production database.
+These include initialization of:
 
----
+- application database structure
+- Service catalogue
+- Registered Users Group
+- Riders Group
+- Group permissions
+- Garage Review permissions
+- Ride reminder state
+Production Functionality Verified
+The deployed version has been manually verified for:
 
-# Main Pages
+- Public home page
+- Responsive application styling
+- User registration
+- User login
+- Private My Profile page
+- Rider creation
+- Rider profile-photo upload
+- Media-file display
+- Ride creation
+- Ride list/detail display
+- Public Ride API
+- Public Garage API
+- Production PostgreSQL writes
+- Redis availability
+- Celery Worker startup
+- Celery task registration
+- Celery Beat startup and scheduling
+- Recovery after server reboot
+Updating Production
+Development continues locally in PyCharm.
+Changes are committed and pushed to the public GitHub repository.
+The production server is synchronized with the GitHub main branch by running:
+git pull origin main
+If requirements.txt changed:
+python -m pip install -r requirements.txt
+If database migrations changed:
+python manage.py migrate
+If static assets changed:
+python manage.py collectstatic --noinput
+After application-code changes, the relevant services are restarted:
+sudo systemctl restart gunicorn celery celerybeat
+Nginx is reloaded when its configuration changes:
+sudo systemctl reload nginx
+This workflow has been verified by pushing the Gunicorn dependency to GitHub, pulling the new commit on AWS, reinstalling requirements, and restarting the production services.
+HTTPS
+The Lightsail firewall currently permits HTTPS traffic on TCP port 443.
+A trusted TLS certificate/domain has not yet been configured. The current evaluation deployment therefore uses its public HTTP URL.
+Production Email
+The Celery reminder infrastructure is active in production.
+External SMTP delivery is intentionally still pending final configuration and verification. Until that is completed, the Django development-style email backend should not be considered proof of external email delivery.
 
-- `/` - Home
-- `/accounts/register/` - Registration
-- `/accounts/login/` - Login
-- `/accounts/my-profile/` - Private My Profile
-- `/riders/list/` - Riders
-- `/rides/list/` - Rides
-- `/rides/ride-review/list/` - Ride Reviews
-- `/assistance/list/` - Road Assistance
-- `/services/garage/list/` - Garages
-- `/services/garage-review/list/` - Garage Reviews
 
----
+Main Pages
+Local and production routes include:
 
-# Security and Ownership
+- / - Home
+- /accounts/register/ - Registration
+- /accounts/login/ - Login
+- /accounts/my-profile/ - Private My Profile
+- /riders/list/ - Riders
+- /rides/list/ - Rides
+- /rides/ride-review/list/ - Ride Reviews
+- /assistance/list/ - Road Assistance
+- /services/garage/list/ - Garages
+- /services/garage-review/list/ - Garage Reviews
+- /api/rides/ - Ride API
+- /api/garages/ - Garage API
 
+
+Security and Ownership
 The application uses several authorization and data-protection layers:
 
 1. Authentication verifies that the user is logged in.
@@ -766,13 +738,14 @@ The application uses several authorization and data-protection layers:
 9. Django template auto-escaping provides default protection when rendering template values.
 10. Database constraints enforce uniqueness rules such as one Ride Review per Rider/Ride and one Garage Review per user/Garage.
 11. Sensitive database credentials and the Django secret key are read from environment variables.
-12. `DEBUG` and `ALLOWED_HOSTS` are environment-configurable so production settings do not require source-code modification.
+12. DEBUG and ALLOWED_HOSTS are environment-configurable.
+13. Production runs with DEBUG=False.
+14. Redis is bound to localhost rather than exposed publicly.
+15. PostgreSQL is used locally on the production server rather than being exposed as a public application endpoint.
 
----
 
-# Current Development Status
-
-## Implemented
+Current Development Status
+Implemented
 
 - Custom authentication
 - Registration, login, and logout
@@ -788,10 +761,10 @@ The application uses several authorization and data-protection layers:
 - Custom star-rating filter
 - PostgreSQL configuration
 - Environment-variable configuration
-- Environment-configurable `DEBUG`
-- Environment-configurable `ALLOWED_HOSTS`
-- `.env.example`
-- `STATIC_ROOT` configuration
+- Environment-configurable DEBUG
+- Environment-configurable ALLOWED_HOSTS
+- .env.example
+- STATIC_ROOT configuration
 - My Profile account dashboard
 - Django REST Framework integration
 - Public read-only Ride API
@@ -799,25 +772,33 @@ The application uses several authorization and data-protection layers:
 - Celery asynchronous task processing
 - Redis message broker integration
 - Celery Beat hourly scheduling
-- Automated email reminder for Planned Rides whose departure date is already in the past
+- Automated reminder task for Planned Rides whose departure date is already in the past
 - Duplicate-reminder prevention
 - Reminder reset when Ride departure date changes
 - Custom 400, 403, 404, and 500 error pages
-
-## Remaining Before Final Submission
+- Gunicorn production WSGI server
+- Nginx reverse proxy
+- Production static serving
+- Production media serving
+- Amazon Lightsail cloud deployment
+- Static production IPv4 address
+- Persistent production PostgreSQL database on the Lightsail instance
+- Persistent Redis/Celery services
+- Automatic production-service startup after server reboot
+- GitHub-to-production update workflow
+- Production API verification
+Remaining Before Final Submission
 
 - Automated test suite with the required minimum of 20 tests
-- Production/cloud deployment
-- Production static serving
-- Persistent production media storage
-- Production email configuration
-- Final production security configuration
-- Final deployment documentation
+- Final external email-delivery configuration and Celery reminder verification
 - Final clean-install verification
 - Verification of the required Git commit history across at least nine separate days
+- Final code-quality cleanup
+- Final end-to-end requirements audit
+Optional deployment enhancement:
 
----
+- Custom domain and trusted HTTPS/TLS certificate
 
-# Author
 
+Author
 Dragomir Zhelev
