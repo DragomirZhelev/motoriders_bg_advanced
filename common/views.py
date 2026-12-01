@@ -4,3 +4,7 @@ from django.views.generic import TemplateView
 
 class HomePageView(TemplateView):
     template_name = 'common/home-page.html'
+
+class PrivacyPolicyView(TemplateView):
+    template_name = 'common/privacy-policy.html'
+
