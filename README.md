@@ -134,7 +134,7 @@ Ride Reviews
 - Reviewer cannot be selected manually
 - Search by Ride title or reviewer information
 - Reviews are restricted to: 
-- the Ride organizer
+- The Ride organizer
 - Riders who participated in the Ride
 - Reviews are allowed only for Rides with Completed status
 - One Rider can review a particular Ride only once
@@ -261,8 +261,35 @@ Anonymous visitors can browse public application content, including:
 - Road Assistance requests
 - Garages
 - Garage Reviews
+- Privacy Policy
 Authentication and permissions are required for actions that modify application data.
 User-interface controls are displayed according to the current user's permissions. Backend permission checks and owner-restricted querysets remain in place even when action buttons are hidden.
+
+
+Privacy Policy
+MotoRiders BG includes a publicly accessible Privacy Policy page at:
+/privacy-policy/
+The page explains:
+
+- What personal information the application collects
+- How that information is used
+- How application data is stored
+- How users can contact the project owner regarding their information
+Purpose of the Privacy Policy
+The Privacy Policy was added specifically to support Mailjet account activation and sender verification during the configuration of real SMTP email delivery for the application's Celery reminder functionality.
+Mailjet requested a publicly accessible privacy-policy URL as part of its account verification process.
+The application collects email addresses directly from registered users and uses them for account functionality and notifications about motorcycle rides they organize.
+The Privacy Policy helps document this data usage and provides information about how users can contact the project owner.
+Implementation
+The Privacy Policy uses:
+
+- PrivacyPolicyView in common/views.py
+- templates/common/privacy-policy.html
+- URL registration in common/urls.py
+- A navigation link in the shared footer
+Because the footer is included through the application's base template, the Privacy Policy is accessible from every page.
+This also ensures compliance with the project's requirement to avoid orphan pages.
+No additional database models, migrations, or dependencies were required.
 
 
 Forms and Validation
@@ -390,9 +417,9 @@ MotoRiders BG uses Celery with Redis for asynchronous background processing.
 Planned Ride Reminder Task
 The application contains a Celery task that checks for Rides that:
 
-- still have status Planned
-- have a departure date and time in the past
-- have not already triggered a reminder
+- Still have status Planned
+- Have a departure date and time in the past
+- Have not already triggered a reminder
 When a matching Ride is found:
 
 1. The Ride organizer's authenticated user account is identified.
@@ -416,7 +443,65 @@ In production:
 - Celery Worker and Beat are enabled to start automatically after an instance reboot.
 - Redis listens locally rather than being publicly exposed.
 The worker successfully connects to Redis and registers the Planned-Ride background task.
-Production external email delivery remains to be configured and verified.
+Production Celery Task Verification
+The background reminder task was manually triggered through the production Redis queue using Celery's .delay() method.
+The production test confirmed:
+
+- The task was successfully queued through Redis.
+- The Celery Worker received the task.
+- A Planned Ride with a departure date in the past was identified.
+- The correct Ride organizer was retrieved.
+- The reminder email was generated with the correct recipient, subject, and message.
+- The task completed successfully.
+- The Ride's reminder_sent field changed to True.
+The task execution was verified through the production Celery Worker logs and the PostgreSQL database.
+The current production configuration uses Django's console email backend. External SMTP delivery remains to be configured and verified.
+
+
+Mailjet SMTP Integration
+Purpose
+MotoRiders BG is being integrated with Mailjet SMTP to enable real email notifications to registered users.
+The intended email flow is:
+Celery Beat → Redis → Celery Worker → Django Email → Mailjet SMTP → Registered User
+The sender email address is:
+motoridersbgadvanced@gmail.com
+The recipient address is determined dynamically from the authenticated Ride organizer's AppUser.email field.
+This allows the application to send reminders to different registered users without requiring them to access or configure the application's sender account.
+Mailjet Account Configuration
+A Mailjet Free account has been created for MotoRiders BG.
+The sender address motoridersbgadvanced@gmail.com is registered and marked as Active in Mailjet.
+However, the Mailjet account itself still requires activation before SMTP sending can be used.
+Privacy Policy Requirement
+During Mailjet account activation, Mailjet requested additional information about the application, including:
+
+- Expected email volume
+- Number of contacts
+- Type of email communication
+- Source of collected email addresses
+- Additional information about the project
+- A publicly accessible Privacy Policy URL
+MotoRiders BG uses email addresses provided directly by users during registration.
+The application sends transactional notifications related to motorcycle rides, not marketing campaigns or newsletters.
+To support Mailjet's verification requirements, a public Privacy Policy page was added at:
+/privacy-policy/
+The Privacy Policy is accessible through the shared footer and explains how the application collects and uses personal information.
+Current Integration Status
+Completed:
+
+- Mailjet Free account created
+- Application sender address registered
+- Sender address marked Active
+- Transactional email use case identified
+- Public Privacy Policy page implemented
+- Privacy Policy added to the shared footer
+Remaining:
+
+- Deploy and verify the Privacy Policy on AWS
+- Complete Mailjet account activation
+- Obtain Mailjet SMTP credentials
+- Configure Django SMTP using environment variables
+- Verify real email delivery to a registered user's inbox
+SMTP credentials will be stored in environment variables and will not be committed to GitHub.
 
 
 Templates
@@ -431,6 +516,8 @@ The project uses:
 - Custom template tags
 - Custom template filters
 - Custom Garage star-rating filter
+- Public Privacy Policy page
+- Privacy Policy link in the shared footer
 - Custom error pages: 
 - 400 Bad Request
 - 403 Permission Denied
@@ -460,6 +547,7 @@ Technologies
 - Pillow
 - python-dotenv
 - psycopg
+Mailjet SMTP integration is currently in progress.
 Exact Python dependency versions are available in requirements.txt.
 
 
@@ -468,12 +556,12 @@ motoriders_bg_advanced/
 
 - motoriders_bg/ - Project settings, Celery configuration, and root URLs
 - accounts/ - Custom AppUser, authentication, Groups, and My Profile
-- common/ - Shared choices, validators, mixins, and home page
+- common/ - Shared choices, validators, mixins, home page, and Privacy Policy view
 - riders/ - Rider profiles
 - rides/ - Rides, Ride Reviews, Ride participation, Ride API, and Celery tasks
 - assistance/ - Road Assistance requests
 - services/ - Service catalogue, Garages, Garage Reviews, and Garage API
-- templates/ - Application templates and reusable partials
+- templates/ - Application templates, Privacy Policy, and reusable partials
 - media/ - Uploaded files during local development
 - staticfiles/ - Generated collected static files; excluded from version control
 - manage.py
@@ -525,9 +613,9 @@ A typical local .env configuration uses:
 Production uses:
 
 - DEBUG=False
-- the deployed application's host in ALLOWED_HOSTS
-- production PostgreSQL credentials
-- the production Django secret key
+- The deployed application's host in ALLOWED_HOSTS
+- Production PostgreSQL credentials
+- The production Django secret key
 The real .env file is excluded from version control and must not be committed.
 6. Configure PostgreSQL
 Create a PostgreSQL database and provide its connection information through .env.
@@ -580,7 +668,7 @@ Production media upload and display have been verified using an uploaded Rider p
 Environment Variables and Credentials
 Sensitive and environment-specific values are loaded from environment variables using python-dotenv.
 The .env file is excluded through .gitignore and must not be committed.
-The project supports environment-specific values for:
+The project currently supports environment-specific values for:
 
 - SECRET_KEY
 - DB_NAME
@@ -591,6 +679,7 @@ The project supports environment-specific values for:
 - CELERY_BROKER_URL
 - DEBUG
 - ALLOWED_HOSTS
+Additional email-related environment variables will be introduced when Mailjet SMTP integration is completed.
 This allows local and production environments to use different credentials, hosts, debug settings, and service locations without modifying application source code.
 See .env.example for the expected variable names and safe example values.
 
@@ -655,7 +744,7 @@ Database connection values are supplied through the production .env file rather 
 All Django migrations and custom data migrations have been successfully applied to the production database.
 These include initialization of:
 
-- application database structure
+- Application database structure
 - Service catalogue
 - Registered Users Group
 - Riders Group
@@ -675,13 +764,19 @@ The deployed version has been manually verified for:
 - Media-file display
 - Ride creation
 - Ride list/detail display
+- Garage creation and selected Services
+- Road Assistance request creation
 - Public Ride API
 - Public Garage API
+- Custom 404 page
 - Production PostgreSQL writes
 - Redis availability
 - Celery Worker startup
 - Celery task registration
 - Celery Beat startup and scheduling
+- Queued Celery task execution
+- Reminder email generation through the console backend
+- Successful update of reminder_sent=True
 - Recovery after server reboot
 Updating Production
 Development continues locally in PyCharm.
@@ -703,8 +798,11 @@ HTTPS
 The Lightsail firewall currently permits HTTPS traffic on TCP port 443.
 A trusted TLS certificate/domain has not yet been configured. The current evaluation deployment therefore uses its public HTTP URL.
 Production Email
-The Celery reminder infrastructure is active in production.
-External SMTP delivery is intentionally still pending final configuration and verification. Until that is completed, the Django development-style email backend should not be considered proof of external email delivery.
+The Celery reminder infrastructure is active in production and its queued task execution has been verified.
+Django currently uses the console email backend, which generates reminder messages in the Celery Worker logs.
+Mailjet SMTP integration is being configured to enable external email delivery.
+The application's dedicated sender address is registered with Mailjet, and a Privacy Policy page has been added to support Mailjet account activation.
+External email delivery remains pending verification.
 
 
 Main Pages
@@ -720,6 +818,7 @@ Local and production routes include:
 - /assistance/list/ - Road Assistance
 - /services/garage/list/ - Garages
 - /services/garage-review/list/ - Garage Reviews
+- /privacy-policy/ - Public Privacy Policy
 - /api/rides/ - Ride API
 - /api/garages/ - Garage API
 
@@ -742,6 +841,7 @@ The application uses several authorization and data-protection layers:
 13. Production runs with DEBUG=False.
 14. Redis is bound to localhost rather than exposed publicly.
 15. PostgreSQL is used locally on the production server rather than being exposed as a public application endpoint.
+16. A publicly accessible Privacy Policy explains how the application collects and uses personal information.
 
 
 Current Development Status
@@ -775,7 +875,12 @@ Implemented
 - Automated reminder task for Planned Rides whose departure date is already in the past
 - Duplicate-reminder prevention
 - Reminder reset when Ride departure date changes
+- Successful production Celery task execution
+- Production reminder email generation
 - Custom 400, 403, 404, and 500 error pages
+- Public Privacy Policy page
+- Privacy Policy navigation through the shared footer
+- Privacy Policy documentation supporting Mailjet SMTP account activation
 - Gunicorn production WSGI server
 - Nginx reverse proxy
 - Production static serving
@@ -790,9 +895,11 @@ Implemented
 Remaining Before Final Submission
 
 - Automated test suite with the required minimum of 20 tests
-- Final external email-delivery configuration and Celery reminder verification
+- Deploy and verify the Privacy Policy on AWS
+- Complete Mailjet account activation
+- Configure Django SMTP using environment variables
+- Verify real email delivery to registered users through Mailjet
 - Final clean-install verification
-- Verification of the required Git commit history across at least nine separate days
 - Final code-quality cleanup
 - Final end-to-end requirements audit
 Optional deployment enhancement:
