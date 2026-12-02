@@ -7,7 +7,7 @@
     <h1>My Profile</h1>
 
 
-    <div class="profile-account-information">
+    <div class="profile-account-information border rounded p-3 mb-4">
 
         <h2>Account Information</h2>
 
@@ -33,7 +33,7 @@
 
     {% if rider %}
 
-        <div class="profile-rider-information">
+        <div class="profile-rider-information border rounded p-3 mb-4">
 
             <h2>My Rider Profile</h2>
 
@@ -55,7 +55,38 @@
         </div>
 
 
-        <div class="profile-organized-rides">
+        <div class="profile-ride-notifications border rounded p-3 mb-4">
+
+            <h2>Ride Notifications</h2>
+
+            {% if user_ride_notification %}
+
+                {% for notification in user_ride_notification %}
+
+                    <div class="border rounded p-3 mb-3">
+
+                        <p>
+                            {{ notification.message|linebreaksbr }}
+                        </p>
+
+                        <a href="{% url 'rides:ride-details' notification.ride.pk %}">
+                            View Ride
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>You have no ride notifications.</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="profile-organized-rides border rounded p-3 mb-4">
 
             <h2>My Organized Rides</h2>
 
@@ -86,7 +117,7 @@
         </div>
 
 
-        <div class="profile-joined-rides">
+        <div class="profile-joined-rides border rounded p-3 mb-4">
 
             <h2>My Joined Rides</h2>
 
@@ -117,7 +148,7 @@
         </div>
 
 
-        <div class="profile-ride-reviews">
+        <div class="profile-ride-reviews border rounded p-3 mb-4">
 
             <h2>My Ride Reviews</h2>
 
@@ -148,7 +179,7 @@
         </div>
 
 
-        <div class="profile-help-requests">
+        <div class="profile-help-requests border rounded p-3 mb-4">
 
             <h2>My Help Requests</h2>
 
@@ -180,16 +211,18 @@
 
     {% else %}
 
-        <div class="profile-rider-information">
+        <div class="profile-rider-information border rounded p-3 mb-4">
 
             <h2>Rider Profile</h2>
 
             <p>You have not created a Rider profile yet.</p>
 
             {% if perms.riders.add_rider %}
+
                 <a href="{% url 'riders:rider-create' %}">
                     Create Rider Profile
                 </a>
+
             {% endif %}
 
         </div>
@@ -197,7 +230,7 @@
     {% endif %}
 
 
-    <div class="profile-garages">
+    <div class="profile-garages border rounded p-3 mb-4">
 
         <h2>My Garages</h2>
 
@@ -224,9 +257,11 @@
             <p>You have not created any garages yet.</p>
 
             {% if perms.services.add_garage %}
+
                 <a href="{% url 'services:garage_create' %}">
                     Create Garage
                 </a>
+
             {% endif %}
 
         {% endif %}
@@ -234,7 +269,7 @@
     </div>
 
 
-    <div class="profile-garage-reviews">
+    <div class="profile-garage-reviews border rounded p-3 mb-4">
 
         <h2>My Garage Reviews</h2>
 

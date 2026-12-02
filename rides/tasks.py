@@ -1,6 +1,6 @@
 from celery import shared_task
 from django.utils import timezone
-from rides.models import Ride
+from rides.models import Ride, Notification
 from django.core.mail import send_mail
 
 
@@ -28,6 +28,16 @@ def rides_in_status_planned_with_departure_date_in_the_past():
             f'Thanks for your kind cooperation on that.\n\n'
             f'MotoRiders BG'
         )
+
+        notification = Notification.objects.filter(ride = ride).first()
+        if notification:
+            notification.message = message
+            notification.save()
+
+        else:
+            notification = Notification.objects.create(user = user, ride = ride, message = message)
+
+
 
         send_mail(subject = subject, message = message, from_email= None, recipient_list = [user_email])
 

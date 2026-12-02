@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import MinLengthValidator, MinValueValidator, MaxValueValidator, MaxLengthValidator
 from django.db import models
 
@@ -81,3 +82,11 @@ class RideReview(TimeStamp):
             )
         ]
 # Only participants or the organizer can review a ride. ADD TO FORM
+
+class Notification(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ride_notifications")
+    ride = models.OneToOneField(Ride, on_delete=models.CASCADE, related_name="notification")
+    message = models.TextField(max_length=500)
+
+    def __str__(self):
+        return f'{self.user} - {self.ride.title}'

@@ -5,6 +5,7 @@ from django.views.generic import CreateView, TemplateView
 from django.contrib.auth.models import Group
 from accounts.forms import AppUserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.utils import timezone
 
 # Create your views here.
 
@@ -38,6 +39,8 @@ class MyProfileView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
 
         user = self.request.user
+        user_ride_notification = user.ride_notifications.filter(ride__status = 'Planned', ride__departure_date__lt = timezone.now(), ride__reminder_sent = True)
+
 
         rider = None
         rider_organized_rides = None
@@ -58,6 +61,7 @@ class MyProfileView(LoginRequiredMixin, TemplateView):
         context['profile_user'] = user
         context['rider'] = rider
         context['rider_organized_rides'] = rider_organized_rides
+        context['user_ride_notification'] = user_ride_notification
         context['rider_joined_rides'] = rider_joined_rides
         context['rider_ride_reviews'] = rider_ride_reviews
         context['rider_help_requests'] = rider_help_requests
