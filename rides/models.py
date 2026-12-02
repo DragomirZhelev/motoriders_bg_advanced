@@ -4,6 +4,7 @@ from django.db import models
 from common.mixins import TimeStamp, LocationMixin
 from riders.models import Rider
 from common import choices
+from django.db.models import Avg
 
 
 # Create your models here.
@@ -30,6 +31,17 @@ class Ride(TimeStamp, LocationMixin):
 
     def __str__(self):
         return self.title
+
+    def average_overall_rating_calculation(self):
+        reviews = self.ride_reviews.all()
+
+        average_overall_rating = reviews.aggregate(average_overall_ride_rating = Avg('overall_rating'))
+
+        average_overall_ride_rating = average_overall_rating['average_overall_ride_rating']
+
+        return average_overall_ride_rating
+
+
 
     class Meta:
         ordering = ['-created_at']

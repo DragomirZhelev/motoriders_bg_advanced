@@ -26,7 +26,7 @@ class Garage(TimeStamp):
     description = models.TextField(max_length=1000, validators=[MinLengthValidator(20)])
     city = models.CharField(max_length=100, choices = choices.BulgarianCityChoices.choices,)
     address = models.CharField(max_length=200, validators=[MinLengthValidator(10)])
-    phone_number = models.CharField(max_length=50, validators=[validators.validate_phone_number,])
+    phone_number = models.CharField(max_length=15, validators=[validators.validate_phone_number,])
     email = models.EmailField(blank=True)
     services = models.ManyToManyField(Service, related_name='service_garages')
 

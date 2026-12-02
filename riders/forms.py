@@ -49,9 +49,9 @@ class RiderBaseForm(forms.ModelForm):
             'motorcycle_model': 'Provide the motorcycle model for your machine',
             'motorcycle_type': 'Select the motorcycle type for your machine',
             'experience_years': 'Provide the number of experience years you have riding a motorcycle',
-            'phone_number': 'Phone numbers shall contain only digits',
+            'phone_number': 'Phone numbers shall contain minimum 7 digits and maximum 15 digits',
             # 'email': 'Email is optional',
-            'motorcyclist_image': 'Upload a profile photo',
+            'motorcyclist_image': 'Upload a profile photo up to 5MB',
             'short_bio': 'Provide a short bio if you want - maximum 500 characters',
         }
 
@@ -102,7 +102,7 @@ class RiderBaseForm(forms.ModelForm):
 
             # 'email': {'invalid': 'Please, provide a valid email address',},
 
-            'motorcyclist_image': {'invalid': 'Please, provide a valid motorcyclist image file',},
+            'motorcyclist_image': {'invalid': 'Please, provide a valid motorcyclist image file up to 5MB',},
 
             'short_bio': {'max_length': 'Short bio text can not be more than 500 characters',},
         }

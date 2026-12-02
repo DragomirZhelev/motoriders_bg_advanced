@@ -39,6 +39,20 @@
                 {{ ride.status|status_of_the_ride_color }}
             </p>
 
+            {% if ride.status == 'Completed' %}
+                {% with average_rating=ride.average_overall_rating_calculation %}
+                    <p>
+                        <strong>Average Overall Rating:</strong>
+
+                        {% if average_rating %}
+                            {{ average_rating|floatformat:1 }} / 10
+                        {% else %}
+                            No ratings yet
+                        {% endif %}
+                    </p>
+                {% endwith %}
+            {% endif %}
+
             <p>
                 <strong>Maximum Riders:</strong>
                 {{ ride.maximum_riders_to_join }}

@@ -29,7 +29,7 @@ class GarageBaseForm(forms.ModelForm):
             'description': 'Provide a short description of the garage',
             'city': 'Provide a city for the location of the garage',
             'address': 'Provide the address of the garage',
-            'phone_number': 'Provide a phone number for contact',
+            'phone_number': 'Phone numbers shall contain minimum 7 digits and maximum 15 digits',
             'email': 'Provide an email address for contact',
             'services': 'Select all services offered at this garage',
 
