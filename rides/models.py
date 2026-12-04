@@ -18,7 +18,7 @@ class Ride(TimeStamp, LocationMixin):
     # custom_city_or_village = models.CharField(max_length=100, blank=True)
     destination = models.CharField(max_length=150, validators=[MinLengthValidator(5)])
     departure_date = models.DateTimeField()
-    estimated_duration_hours = models.DecimalField(max_digits=4, decimal_places=2, validators =[MinValueValidator(1.00), MaxValueValidator(500.00)])
+    estimated_duration_hours = models.DecimalField(max_digits=5, decimal_places=2, validators =[MinValueValidator(1), MaxValueValidator(500)])
     distance = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(10000)])
     road_types = models.CharField(max_length=200)
     road_difficulty = models.CharField(max_length=100, choices = choices.RoadDifficultyChoices.choices)

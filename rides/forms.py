@@ -128,8 +128,6 @@ class RideBaseForm(forms.ModelForm):
             self.initial['road_types'] = stripped_road_types
 
 
-
-
     def clean(self):
         cleaned_data = super().clean()
 
