@@ -377,6 +377,26 @@ The page explains:
 - How application data is stored
 - How users can contact the project owner regarding their information
 
+## Why the Privacy Policy Was Added
+
+The Privacy Policy was introduced while attempting to configure external SMTP email delivery for the Celery Ride-reminder functionality using Mailjet.
+
+The intended external email-reminder flow was:
+
+**Celery Beat → Redis → Celery Worker → Django `send_mail()` → Mailjet SMTP → Registered User email**
+
+During the Mailjet account and sender-verification process, a publicly accessible Privacy Policy was required to document how MotoRiders BG collects and uses registered users' email addresses.
+
+For this reason, the Privacy Policy was implemented in the application, deployed publicly on AWS, and linked through the shared footer.
+
+The external SMTP integration could not be completed for the final examination deployment because Mailjet required an authenticated custom sending domain with appropriate SPF/DKIM configuration. MotoRiders BG is a personal educational examination project deployed directly through an AWS Lightsail static public IP and does not use a custom domain.
+
+As a result, external Mailjet SMTP delivery is not part of the final project deployment.
+
+The Privacy Policy remains part of MotoRiders BG because it provides transparent information about the personal information collected by the application and how that information is used.
+
+The absence of external SMTP delivery does not affect the implemented asynchronous Ride-reminder functionality. Celery, Redis, and Celery Beat continue to process reminders. The user-facing reminder is delivered through the internal My Profile Notification system, while Django's console email backend demonstrates the email-generation path without delivering messages externally.
+
 ## Implementation
 
 The Privacy Policy uses:
@@ -646,6 +666,8 @@ Example lifecycle:
 11. My Profile stops displaying the reminder.
 12. If the Ride later becomes overdue again, Celery can update and reactivate the existing Notification.
 
+This lifecycle has also been manually verified by moving an overdue Ride's departure date into the future, confirming that its Notification disappeared, moving the departure date back into the past, processing the task again, and confirming that the existing Notification became visible again.
+
 ## Celery Beat
 
 Celery Beat schedules the stale Planned-Ride check automatically every:
@@ -675,7 +697,9 @@ As a result:
 
 External SMTP delivery was investigated using Mailjet.
 
-The Mailjet configuration available for production use required an authenticated custom sending domain with SPF/DKIM configuration. MotoRiders BG is an educational examination project deployed directly using an AWS Lightsail public IP and does not use a custom domain.
+During the Mailjet configuration and compliance process, the application's sender address and public Privacy Policy were prepared as part of the attempted SMTP integration.
+
+Mailjet's production setup required an authenticated custom sending domain with SPF/DKIM configuration. MotoRiders BG is an educational examination project deployed directly using an AWS Lightsail public IP and does not use a custom domain.
 
 For that reason, external Mailjet SMTP delivery is not part of the final project configuration.
 
@@ -773,7 +797,7 @@ Run the complete suite with:
 
 `python manage.py test`
 
-The final test suite passes successfully.
+The final test suite contains **26 tests and passes successfully**.
 
 ---
 
@@ -817,8 +841,8 @@ Delete confirmation pages use consistent Bootstrap styling for:
 # Technologies
 
 - Python
-- Django
-- Django REST Framework
+- Django 6.1.4
+- Django REST Framework 3.18.3
 - PostgreSQL
 - Celery
 - Redis
@@ -863,13 +887,13 @@ Generated deployment/static output, runtime Celery schedule files, local `.env`,
 
 # Installation
 
-## 1. Clone the Repository
+## Clone the Repository
 
 `git clone https://github.com/DragomirZhelev/motoriders_bg_advanced`
 
 `cd motoriders_bg_advanced`
 
-## 2. Create a Virtual Environment
+## Create a Virtual Environment
 
 Windows:
 
@@ -879,7 +903,7 @@ On systems where `python` is available globally:
 
 `python -m venv .venv`
 
-## 3. Activate the Virtual Environment
+## Activate the Virtual Environment
 
 Windows PowerShell:
 
@@ -893,11 +917,11 @@ macOS/Linux:
 
 `source .venv/bin/activate`
 
-## 4. Install Dependencies
+## Install Dependencies
 
 `python -m pip install -r requirements.txt`
 
-## 5. Configure Environment Variables
+## Configure Environment Variables
 
 Copy:
 
@@ -934,7 +958,7 @@ A typical local configuration uses:
 
 The real `.env` file is excluded from version control and must not be committed.
 
-## 6. Configure PostgreSQL
+## Configure PostgreSQL
 
 Create an empty PostgreSQL database and provide its connection details through `.env`.
 
@@ -942,7 +966,7 @@ The application uses:
 
 `django.db.backends.postgresql`
 
-## 7. Apply Migrations
+## Apply Migrations
 
 `python manage.py migrate`
 
@@ -954,11 +978,11 @@ Migrations create both the database structure and required initial application d
 - Group permissions
 - Notification model
 
-## 8. Optional: Create a Superuser
+## Optional: Create a Superuser
 
 `python manage.py createsuperuser`
 
-## 9. Start Redis
+## Start Redis
 
 Redis is required when exercising the asynchronous Celery functionality.
 
@@ -966,19 +990,19 @@ The default local broker configuration is:
 
 `redis://localhost:6379/0`
 
-## 10. Start Celery Worker
+## Start Celery Worker
 
 Start the Celery Worker from the project root with the virtual environment activated.
 
 The Worker executes queued asynchronous tasks, including Ride reminder processing.
 
-## 11. Start Celery Beat
+## Start Celery Beat
 
 Run Celery Beat as a separate process.
 
 Celery Beat schedules the Planned-Ride reminder task every hour.
 
-## 12. Start Django
+## Start Django
 
 `python manage.py runserver`
 
@@ -1318,7 +1342,8 @@ The final project includes:
 - Environment-variable configuration
 - My Profile dashboard
 - Internal asynchronous Ride Notifications
-- Django REST Framework
+- Django 6.1.4
+- Django REST Framework 3.18.3
 - Public Ride API
 - Authenticated owner-controlled Garage API
 - Celery asynchronous processing
@@ -1341,7 +1366,9 @@ The final project includes:
 - Automatic production-service recovery
 - GitHub-to-production update workflow
 
-External SMTP email delivery is intentionally not part of the final deployment because the investigated Mailjet SMTP configuration required a custom authenticated sending domain.
+External SMTP email delivery is intentionally not part of the final deployment because the investigated Mailjet SMTP configuration required a custom authenticated sending domain with SPF/DKIM configuration.
+
+The Privacy Policy was originally introduced as part of that attempted Mailjet email integration and remains in the final application as a public explanation of how MotoRiders BG collects and uses personal information.
 
 The asynchronous Ride-reminder functionality remains fully implemented through the internal Notification system. The email-generation path is additionally exercised using Django's console email backend.
 
